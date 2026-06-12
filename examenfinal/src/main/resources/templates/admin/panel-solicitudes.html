@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Panel de Solicitudes</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f4f6f9; }
+        .header { background: #2c3e50; color: white; padding: 18px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 1.3rem; }
+        .header a { color: #aed6f1; font-size: .85rem; text-decoration: none; }
+        .container { padding: 28px; }
+
+        .cards { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+        .card { flex: 1; min-width: 130px; background: white; border-radius: 8px;
+                padding: 18px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+        .card .num { font-size: 2.2rem; font-weight: bold; }
+        .card .lbl { font-size: .8rem; color: #777; margin-top: 4px; }
+        .c-total .num    { color: #2c3e50; }
+        .c-pendiente .num{ color: #e67e22; }
+        .c-aprobada .num { color: #27ae60; }
+        .c-rechazada .num{ color: #e74c3c; }
+
+        .tabla-wrap { background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.08); overflow: auto; }
+        .tabla-wrap h2 { padding: 14px 18px; border-bottom: 1px solid #eee; font-size: .95rem; color: #555; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8f9fa; padding: 11px 14px; text-align: left; font-size: .82rem; color: #555; border-bottom: 2px solid #dee2e6; }
+        td { padding: 11px 14px; border-bottom: 1px solid #f0f0f0; font-size: .88rem; vertical-align: middle; }
+        tr:hover td { background: #fafafa; }
+
+        .badge { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: .76rem; font-weight: bold; }
+        .badge-pendiente { background: #fff3cd; color: #856404; }
+        .badge-aprobada  { background: #d1e7dd; color: #0f5132; }
+        .badge-rechazada { background: #f8d7da; color: #842029; }
+
+        tr.r-pendiente { border-left: 4px solid #e67e22; }
+        tr.r-aprobada  { border-left: 4px solid #27ae60; }
+        tr.r-rechazada { border-left: 4px solid #e74c3c; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>⚙️ Panel de Solicitudes — Admin</h1>
+    <a th:href="@{/login?logout}">Cerrar sesión</a>
+</div>
+<div class="container">
+    <!-- Indicadores -->
+    <div class="cards">
+        <div class="card c-total">
+            <div class="num" th:text="${total}">0</div>
+            <div class="lbl">Total</div>
+        </div>
+        <div class="card c-pendiente">
+            <div class="num" th:text="${pendientes}">0</div>
+            <div class="lbl">Pendientes</div>
+        </div>
+        <div class="card c-aprobada">
+            <div class="num" th:text="${aprobadas}">0</div>
+            <div class="lbl">Aprobadas</div>
+        </div>
+        <div class="card c-rechazada">
+            <div class="num" th:text="${rechazadas}">0</div>
+            <div class="lbl">Rechazadas</div>
+        </div>
+    </div>
+    <!-- Tabla -->
+    <div class="tabla-wrap">
+        <h2>Lista completa de solicitudes</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Solicitante</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Fecha Creación</th>
+                    <th>Observación</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${solicitudes}"
+                    th:classappend="${s.estado.name() == 'PENDIENTE'} ? 'r-pendiente' :
+                                    (${s.estado.name() == 'APROBADA'}  ? 'r-aprobada'  : 'r-rechazada')">
+                    <td th:text="${s.id}"></td>
+                    <td th:text="${s.solicitante.username}"></td>
+                    <td th:text="${s.tipo}"></td>
+                    <td>
+                        <span th:class="'badge badge-' + ${s.estado.name().toLowerCase()}"
+                              th:text="${s.estado}"></span>
+                    </td>
+                    <td th:text="${#temporals.format(s.fechaCreacion,'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${s.observacion != null ? s.observacion : '—'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(solicitudes)}">
+                    <td colspan="6" style="text-align:center;padding:20px;color:#aaa;">Sin solicitudes registradas.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
